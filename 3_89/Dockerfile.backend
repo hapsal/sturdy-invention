@@ -1,0 +1,20 @@
+FROM golang:1.16 AS build-stage
+
+WORKDIR /app
+
+COPY 3_89/example-backend/ .
+
+RUN CGO_ENABLED=0 GOOS=linux go build -o server .
+
+FROM scratch
+
+WORKDIR /app
+
+COPY --from=build-stage /app/server .
+
+ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+EXPOSE 8080
+
+CMD [ "/app/server" ]
