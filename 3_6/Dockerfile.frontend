@@ -1,0 +1,21 @@
+FROM ubuntu
+
+WORKDIR /app
+
+COPY --from=hapsal/frontend-test /app .
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+RUN apt-get -y update && apt-get install -y curl && \
+    curl -sL https://deb.nodesource.com/setup_16.x | bash && \
+    apt-get install -y nodejs && \
+    npm install && npm run build && \
+    npm install -g serve && \
+    useradd -m appuser && \
+    apt-get purge -y --auto-remove curl && \
+    rm -rf /var/lib/apt/lists/* && \
+    rm -rf /app/src/*
+
+USER appuser
+
+CMD ["serve", "-s", "-l", "5001", "build"]

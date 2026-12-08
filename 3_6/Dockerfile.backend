@@ -1,0 +1,17 @@
+FROM golang:1.16
+
+WORKDIR /usr/src/app
+
+COPY --from=hapsal/backend-test /usr/src/app .
+
+ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+RUN go build && \
+    useradd -m appuser && \
+    chown appuser . && \
+    rm -rf /usr/src/cache/*
+
+USER appuser
+
+CMD [ "./server" ]
