@@ -1,0 +1,16 @@
+FROM node:16.20.2-alpine3.18
+
+WORKDIR /app
+
+COPY --from=hapsal/frontend-test /app .
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080
+
+RUN npm install && npm run build && \
+    npm install -g serve && \
+    adduser -D appuser && \
+    rm -rf /app/src/*
+
+USER appuser
+
+CMD ["serve", "-s", "-l", "5001", "build"]
